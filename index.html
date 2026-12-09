@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1368: Jade Potentiometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="app-shell">
+    <!-- Top HUD Bar (visible during gameplay / pause) -->
+    <header id="hud-bar" class="hidden" aria-label="Game HUD">
+      <div class="hud-group hud-level">
+        <span class="hud-badge" id="hud-level-badge">LVL 1</span>
+        <div class="hud-level-meta">
+          <div id="hud-level-name" class="hud-title">Jade Awakening</div>
+          <div id="hud-objective" class="hud-subtitle">Objective: Balance voltage &amp; activate motors</div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-meters">
+        <div class="meter-card" title="Player Health">
+          <div class="meter-label">
+            <span>HEALTH</span>
+            <span id="hud-health-val">100/100</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-health-fill" class="meter-fill fill-health"></div>
+          </div>
+        </div>
+
+        <div class="meter-card" title="Chamber Stability">
+          <div class="meter-label">
+            <span>STABILITY</span>
+            <span id="hud-stability-val">100%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-stability-fill" class="meter-fill fill-stability"></div>
+          </div>
+        </div>
+
+        <div class="meter-card" title="Jade Energy Reserve">
+          <div class="meter-label">
+            <span>ENERGY</span>
+            <span id="hud-energy-val">100%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-energy-fill" class="meter-fill fill-energy"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-voltages">
+        <div class="volt-pill">
+          <span class="volt-k">MOTOR A</span>
+          <span id="hud-va" class="volt-v">5.0V</span>
+          <span id="hud-target-a" class="volt-t">Target: 7.0V</span>
+        </div>
+        <div class="volt-pill">
+          <span class="volt-k">MOTOR B</span>
+          <span id="hud-vb" class="volt-v">5.0V</span>
+          <span id="hud-target-b" class="volt-t">Target: 3.0V</span>
+        </div>
+        <div class="volt-pill volt-timer" id="hud-timer-box">
+          <span class="volt-k">TIMER</span>
+          <span id="hud-timer" class="volt-v">--:--</span>
+          <span id="hud-checkpoint" class="volt-t">CP 1/1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔊</button>
+        <button id="btn-help-hud" class="icon-btn" title="Tutorial / Controls">?</button>
+        <button id="btn-restart-hud" class="icon-btn" title="Restart Level (R)">↻</button>
+        <button id="btn-pause-hud" class="icon-btn" title="Pause (P / Esc)">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Stage Container -->
+    <main id="stage-container">
+      <canvas id="game-canvas" width="1120" height="620" aria-label="G1368 Jade Potentiometer Game Canvas"></canvas>
+
+      <!-- Tutorial Callout Banner (Level 1 & hints) -->
+      <div id="tutorial-banner" class="hidden">
+        <span id="tutorial-banner-icon">❖</span>
+        <span id="tutorial-banner-text">Welcome to the Imperial Terrace.</span>
+      </div>
+
+      <!-- OVERLAY: MAIN MENU -->
+      <section id="screen-menu" class="overlay-screen">
+        <div class="imperial-card menu-card">
+          <div class="crest-emblem">G1368</div>
+          <h1>JADE POTENTIOMETER</h1>
+          <p class="tagline">Ancient Imperial Terrace Gardens &bull; Voltage Resource Mastery</p>
+          <p class="story-blurb">
+            Channel mystic jade power through a twin-terminal potentiometer. Divide voltage cleanly between
+            Motor A and Motor B, outmaneuver your three-second trailing shadow, and stabilize five crumbling imperial
+            sanctuaries.
+          </p>
+          <div class="menu-buttons">
+            <button id="btn-start-game" class="btn btn-primary">Start Game</button>
+            <button id="btn-level-select" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-instructions" class="btn btn-secondary">Instructions</button>
+            <button id="btn-settings" class="btn btn-secondary">Settings</button>
+          </div>
+          <div class="menu-footer">
+            <span>Controls: <strong>WASD</strong> Move &bull; <strong>Drag / &larr; &rarr;</strong> Wiper &bull;
+              <strong>Space</strong> Motors &bull; <strong>E</strong> Interact</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: LEVEL SELECTION -->
+      <section id="screen-levels" class="overlay-screen hidden">
+        <div class="imperial-card wide-card">
+          <h2>IMPERIAL TERRACE TRIALS</h2>
+          <p class="sub-copy">Complete each trial to unlock the next chamber. Progress is saved automatically.</p>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="card-actions">
+            <button id="btn-levels-back" class="btn btn-secondary">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: TUTORIAL / INSTRUCTIONS -->
+      <section id="screen-instructions" class="overlay-screen hidden">
+        <div class="imperial-card wide-card">
+          <h2>IMPERIAL ENGINEER'S MANUAL</h2>
+          <div class="manual-grid">
+            <div class="manual-block">
+              <h3>1. Voltage Division</h3>
+              <p>Total voltage <strong>V</strong> stays constant. Moving the jade wiper <strong>x</strong> (0.00 to
+                1.00) splits power:</p>
+              <div class="formula-box">
+                V<sub>A</sub> = V &times; (1 &minus; x) &nbsp;&nbsp;|&nbsp;&nbsp; V<sub>B</sub> = V &times; x
+              </div>
+              <p>Match both <strong>Target A</strong> and <strong>Target B</strong>, then press <strong>Space</strong>
+                (or click the Jade Seal) to activate motors.</p>
+            </div>
+            <div class="manual-block">
+              <h3>2. Motor States</h3>
+              <ul class="clean-list">
+                <li><span class="dot dot-ok"></span> <strong>Correct Voltage:</strong> Smooth spin, gates &amp; bridges
+                  power up.</li>
+                <li><span class="dot dot-low"></span> <strong>Low Voltage:</strong> Sluggish spin, insufficient power.
+                </li>
+                <li><span class="dot dot-warn"></span> <strong>Incorrect Voltage:</strong> Unstable arcs, drains Chamber
+                  Stability.</li>
+                <li><span class="dot dot-hot"></span> <strong>Excess Voltage:</strong> Overheating! Drains Stability
+                  &amp; Energy rapidly.</li>
+              </ul>
+            </div>
+            <div class="manual-block">
+              <h3>3. Controls</h3>
+              <ul class="clean-list">
+                <li><strong>W A S D:</strong> Move engineer (Arrow keys optional in Settings)</li>
+                <li><strong>Mouse Drag / &larr; &rarr;:</strong> Slide potentiometer wiper</li>
+                <li><strong>Space / Seal Button:</strong> Activate / Deactivate motors</li>
+                <li><strong>E / Click Object:</strong> Operate switches &amp; checkpoints</li>
+                <li><strong>P / Esc:</strong> Pause &bull; <strong>R:</strong> Restart level</li>
+              </ul>
+            </div>
+            <div class="manual-block">
+              <h3>4. Garden Hazards</h3>
+              <ul class="clean-list">
+                <li><strong>3-Second Shadow:</strong> Replays your exact path 3.0s later. Never cross your past
+                  footsteps!</li>
+                <li><strong>Cracking Counterweights:</strong> Heavy stone blocks patrolling tracks. Watch fracture
+                  lines!</li>
+                <li><strong>Timed Gates &amp; Plates:</strong> Step on pressure plates &amp; flip switches to open
+                  paths.</li>
+                <li><strong>Limited Energy:</strong> Collect Jade Energy Cells in later gardens.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button id="btn-instructions-back" class="btn btn-primary">Return</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: SETTINGS -->
+      <section id="screen-settings" class="overlay-screen hidden">
+        <div class="imperial-card">
+          <h2>CHAMBER SETTINGS</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Master Sound Effects</span>
+              <input type="checkbox" id="setting-audio-enabled" checked />
+            </label>
+            <label class="setting-row">
+              <span>Volume</span>
+              <input type="range" id="setting-volume" min="0" max="100" value="65" />
+            </label>
+            <label class="setting-row">
+              <span>Arrow Keys Mode</span>
+              <select id="setting-arrow-mode">
+                <option value="wiper">Control Potentiometer Wiper (Default)</option>
+                <option value="player">Move Player (Use Mouse or Q/C for Wiper)</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>Show Shadow Trail Breadcrumbs</span>
+              <input type="checkbox" id="setting-trail-vis" checked />
+            </label>
+          </div>
+          <div class="card-actions split-actions">
+            <button id="btn-reset-progress" class="btn btn-danger">Reset Saved Progress</button>
+            <button id="btn-settings-back" class="btn btn-primary">Save &amp; Close</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: PAUSE MENU -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="imperial-card">
+          <h2>CHAMBER PAUSED</h2>
+          <p class="sub-copy">All terrace mechanisms and hazards are suspended.</p>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn btn-primary">Resume (P)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">Restart Level (R)</button>
+            <button id="btn-pause-instructions" class="btn btn-secondary">Instructions</button>
+            <button id="btn-pause-settings" class="btn btn-secondary">Settings</button>
+            <button id="btn-pause-levels" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-pause-menu" class="btn btn-danger">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: LEVEL COMPLETED -->
+      <section id="screen-complete" class="overlay-screen hidden">
+        <div class="imperial-card">
+          <div class="crest-emblem emblem-jade">SANCTUARY STABILIZED</div>
+          <h2 id="complete-title">LEVEL COMPLETED</h2>
+          <p id="complete-message" class="sub-copy">Twin motors synchronized cleanly.</p>
+          <div id="complete-stats" class="stats-grid"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn btn-primary">Next Level</button>
+            <button id="btn-complete-replay" class="btn btn-secondary">Replay Level</button>
+            <button id="btn-complete-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: GAME OVER -->
+      <section id="screen-gameover" class="overlay-screen hidden">
+        <div class="imperial-card danger-card">
+          <div class="crest-emblem emblem-danger">CHAMBER DESTABILIZED</div>
+          <h2>GAME OVER</h2>
+          <p id="gameover-reason" class="sub-copy">Chamber stability collapsed.</p>
+          <div class="menu-buttons">
+            <button id="btn-gameover-retry" class="btn btn-primary">Retry Level (R)</button>
+            <button id="btn-gameover-levels" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-gameover-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: FINAL VICTORY -->
+      <section id="screen-victory" class="overlay-screen hidden">
+        <div class="imperial-card victory-card">
+          <div class="crest-emblem emblem-gold">G1368 &bull; MASTER OF JADE</div>
+          <h2>IMPERIAL CHAMBER STABILIZED!</h2>
+          <p class="story-blurb">
+            With pinpoint voltage mastery, you harmonized all five imperial terrace sanctuaries, outpaced the
+            three-second shadow, and restored eternal balance to the ancient Jade Potentiometer.
+          </p>
+          <div id="victory-stats" class="stats-grid"></div>
+          <div class="menu-buttons">
+            <button id="btn-victory-levels" class="btn btn-primary">Replay Any Level</button>
+            <button id="btn-victory-menu" class="btn btn-secondary">Return to Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+
+</html>
