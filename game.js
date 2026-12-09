@@ -1235,6 +1235,19 @@
       state.draggingWiper = false;
       if (canvas.style.cursor === "grabbing") canvas.style.cursor = "grab";
     });
+
+    canvas.addEventListener(
+      "wheel",
+      (e) => {
+        if (state.gameState !== GAME_STATES.PLAYING || state.victoryAnimActive) return;
+        e.preventDefault();
+        JadeAudio.ensureContext();
+        const step = e.shiftKey ? 0.005 : 0.02;
+        const dir = e.deltaY < 0 ? 1 : -1;
+        setWiperPosition(state.wiperX + dir * step);
+      },
+      { passive: false }
+    );
   }
 
   function renderLevelSelectGrid() {
