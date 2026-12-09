@@ -126,6 +126,7 @@
     },
 
     levelGrid: document.getElementById("level-grid"),
+    levelSelectSummary: document.getElementById("level-select-summary"),
     completeTitle: document.getElementById("complete-title"),
     completeMessage: document.getElementById("complete-message"),
     completeStats: document.getElementById("complete-stats"),
@@ -910,13 +911,18 @@
     setGameState(GAME_STATES.LEVEL_COMPLETE);
   }
 
+  function getTotalBestTime() {
+    return LEVELS.reduce((sum, lv) => sum + (Number(saveData.bestTimes[lv.id]) || 0), 0);
+  }
+
   function showFinalVictoryScreen() {
     state.victoryAnimActive = false;
+    const totalBest = getTotalBestTime();
     dom.victoryStats.innerHTML = `
       <div class="stat-box"><div class="stat-k">Final Level Time</div><div class="stat-v">${state.levelElapsed.toFixed(1)}s</div></div>
       <div class="stat-box"><div class="stat-k">Final Stability</div><div class="stat-v">${Math.round(state.player.stability)}%</div></div>
       <div class="stat-box"><div class="stat-k">Levels Cleared</div><div class="stat-v">5 / 5</div></div>
-      <div class="stat-box"><div class="stat-k">Rank</div><div class="stat-v">Grand Master</div></div>
+      <div class="stat-box"><div class="stat-k">Combined Best</div><div class="stat-v">${totalBest.toFixed(1)}s</div></div>
     `;
     setGameState(GAME_STATES.VICTORY);
   }
@@ -1307,6 +1313,14 @@
   }
 
   function renderLevelSelectGrid() {
+    const clearedCount = saveData.completedLevels.length;
+    const totalBest = getTotalBestTime();
+    if (dom.levelSelectSummary) {
+      dom.levelSelectSummary.textContent =
+        clearedCount > 0
+          ? `Trials cleared: ${clearedCount}/${LEVELS.length} • Combined Best: ${totalBest.toFixed(1)}s (Press 1–5 to launch)`
+          : "Complete each trial to unlock the next chamber. Progress is saved automatically.";
+    }
     dom.levelGrid.innerHTML = "";
     LEVELS.forEach((lv) => {
       const unlocked = lv.id <= saveData.unlockedLevel;
