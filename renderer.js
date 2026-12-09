@@ -956,9 +956,10 @@ const JadeRenderer = (function () {
     ctx.fillText("JADE POTENTIOMETER", PANEL_X + PANEL_W / 2, 30);
 
     const cp = state.getCurrentCheckpoint();
+    const wiperPct = Math.round(state.wiperX * 100);
     ctx.fillStyle = "#38e8ab";
     ctx.font = "bold 12px Segoe UI";
-    ctx.fillText(`TOTAL V = ${cp.totalVoltage.toFixed(1)}V   |   x = ${state.wiperX.toFixed(2)}`, PANEL_X + PANEL_W / 2, 54);
+    ctx.fillText(`TOTAL V = ${cp.totalVoltage.toFixed(1)}V   |   x = ${state.wiperX.toFixed(2)} (${wiperPct}%)`, PANEL_X + PANEL_W / 2, 54);
 
     // Formula reminder
     ctx.fillStyle = "#95b3ad";
@@ -1011,6 +1012,10 @@ const JadeRenderer = (function () {
         ctx.fillText((i / 10).toFixed(1), tx, trackY + trackH + 22);
       }
     }
+
+    ctx.fillStyle = "#7a9792";
+    ctx.font = "10px Segoe UI";
+    ctx.fillText("Shift: Fine Tune  •  Scroll: Adjust", PANEL_X + PANEL_W / 2, trackY + trackH + 42);
 
     // Level 1 Tutorial Subtle Target Tick Helper
     if (state.level.id === 1) {
