@@ -349,7 +349,7 @@
 
   /** Set wiper position x clamped to [0, 1] and recalculate voltages. */
   function setWiperPosition(x, silent = false) {
-    const clamped = Math.max(0, Math.min(1, x));
+    const clamped = JadeEngine.clampWiper(x);
     const changed = Math.abs(clamped - state.wiperX) > 0.002;
     state.wiperX = clamped;
     calculateVoltages();
@@ -375,18 +375,14 @@
   /** Core Voltage Divider Formula: VA = V * (1 - x), VB = V * x. */
   function calculateVoltages() {
     const cp = getCurrentCheckpoint();
-    const V = cp.totalVoltage;
-    state.va = V * (1 - state.wiperX);
-    state.vb = V * state.wiperX;
+    const result = JadeEngine.calculateDividerVoltages(cp.totalVoltage, state.wiperX);
+    state.va = result.va;
+    state.vb = result.vb;
   }
 
   /** Classify each motor's voltage response: correct | low | unstable | overheat. */
   function classifyMotor(volts, target, tolerance) {
-    const diff = volts - target;
-    if (Math.abs(diff) <= tolerance) return "correct";
-    if (diff < -tolerance) return "low";
-    if (diff > tolerance * 3.0) return "overheat";
-    return "unstable";
+    return JadeEngine.classifyMotorVoltage(volts, target, tolerance);
   }
 
   function evaluateMotorStates() {
@@ -727,15 +723,11 @@
   }
 
   function circleIntersectsRect(cx, cy, cr, rx, ry, rw, rh) {
-    const nearX = Math.max(rx, Math.min(cx, rx + rw));
-    const nearY = Math.max(ry, Math.min(cy, ry + rh));
-    const dx = cx - nearX;
-    const dy = cy - nearY;
-    return dx * dx + dy * dy < cr * cr;
+    return JadeEngine.circleIntersectsRect(cx, cy, cr, rx, ry, rw, rh);
   }
 
   function pointInRect(px, py, r) {
-    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+    return JadeEngine.pointInRect(px, py, r);
   }
 
   function isPlayerSupportedOverChasm(x, y) {
@@ -992,9 +984,7 @@
     pillB.classList.toggle("overheat", state.motorBState === "overheat");
 
     if (lv.timeLimit > 0) {
-      const mins = Math.floor(state.timeLeft / 60);
-      const secs = Math.floor(state.timeLeft % 60);
-      dom.timer.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      dom.timer.textContent = JadeEngine.formatCountdown(state.timeLeft);
       dom.timerBox.classList.toggle("urgent", state.timeLeft <= 20);
     } else {
       dom.timer.textContent = `${state.levelElapsed.toFixed(0)}s`;
