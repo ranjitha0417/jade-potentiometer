@@ -428,3 +428,7 @@ const LEVELS = [
     ]
   }
 ];
+
+if (typeof module === "object" && module.exports) {
+  module.exports = { WORLD_WIDTH, WORLD_HEIGHT, LEVELS };
+}
