@@ -86,13 +86,13 @@
       <canvas id="game-canvas" width="1120" height="620" aria-label="G1368 Jade Potentiometer Game Canvas"></canvas>
 
       <!-- Tutorial Callout Banner (Level 1 & hints) -->
-      <div id="tutorial-banner" class="hidden">
-        <span id="tutorial-banner-icon">❖</span>
+      <div id="tutorial-banner" class="hidden" role="status" aria-live="polite">
+        <span id="tutorial-banner-icon" aria-hidden="true">❖</span>
         <span id="tutorial-banner-text">Welcome to the Imperial Terrace.</span>
       </div>
 
       <!-- OVERLAY: MAIN MENU -->
-      <section id="screen-menu" class="overlay-screen">
+      <section id="screen-menu" class="overlay-screen" role="dialog" aria-modal="true" aria-label="Main Menu">
         <div class="imperial-card menu-card">
           <div class="crest-emblem">G1368</div>
           <h1>JADE POTENTIOMETER</h1>
@@ -116,7 +116,7 @@
       </section>
 
       <!-- OVERLAY: LEVEL SELECTION -->
-      <section id="screen-levels" class="overlay-screen hidden">
+      <section id="screen-levels" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Level Selection">
         <div class="imperial-card wide-card">
           <h2>IMPERIAL TERRACE TRIALS</h2>
           <p class="sub-copy">Complete each trial to unlock the next chamber. Progress is saved automatically.</p>
@@ -128,7 +128,7 @@
       </section>
 
       <!-- OVERLAY: TUTORIAL / INSTRUCTIONS -->
-      <section id="screen-instructions" class="overlay-screen hidden">
+      <section id="screen-instructions" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Instructions">
         <div class="imperial-card wide-card">
           <h2>IMPERIAL ENGINEER'S MANUAL</h2>
           <div class="manual-grid">
@@ -185,7 +185,7 @@
       </section>
 
       <!-- OVERLAY: SETTINGS -->
-      <section id="screen-settings" class="overlay-screen hidden">
+      <section id="screen-settings" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Settings">
         <div class="imperial-card">
           <h2>CHAMBER SETTINGS</h2>
           <div class="settings-list">
@@ -217,7 +217,7 @@
       </section>
 
       <!-- OVERLAY: PAUSE MENU -->
-      <section id="screen-pause" class="overlay-screen hidden">
+      <section id="screen-pause" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Pause Menu">
         <div class="imperial-card">
           <h2>CHAMBER PAUSED</h2>
           <p class="sub-copy">All terrace mechanisms and hazards are suspended.</p>
@@ -233,7 +233,7 @@
       </section>
 
       <!-- OVERLAY: LEVEL COMPLETED -->
-      <section id="screen-complete" class="overlay-screen hidden">
+      <section id="screen-complete" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Level Completed">
         <div class="imperial-card">
           <div class="crest-emblem emblem-jade">SANCTUARY STABILIZED</div>
           <h2 id="complete-title">LEVEL COMPLETED</h2>
@@ -248,7 +248,7 @@
       </section>
 
       <!-- OVERLAY: GAME OVER -->
-      <section id="screen-gameover" class="overlay-screen hidden">
+      <section id="screen-gameover" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Game Over">
         <div class="imperial-card danger-card">
           <div class="crest-emblem emblem-danger">CHAMBER DESTABILIZED</div>
           <h2>GAME OVER</h2>
@@ -262,7 +262,7 @@
       </section>
 
       <!-- OVERLAY: FINAL VICTORY -->
-      <section id="screen-victory" class="overlay-screen hidden">
+      <section id="screen-victory" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Final Victory">
         <div class="imperial-card victory-card">
           <div class="crest-emblem emblem-gold">G1368 &bull; MASTER OF JADE</div>
           <h2>IMPERIAL CHAMBER STABILIZED!</h2>
