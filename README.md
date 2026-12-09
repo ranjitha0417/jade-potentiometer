@@ -5,14 +5,18 @@ A complete 2D browser-based Resource Management puzzle-action game built with **
 ## Project Structure
 
 ```text
-Jade_Potentiometer/
-├── index.html      # Main page, HUD bar, Canvas stage, and UI overlays
-├── style.css       # Imperial jade, gold, dark stone, and blue styling
-├── audio.js        # Synthesized Web Audio API sound effects (zero external assets)
-├── levels.js       # Definitions for all 5 progressive levels
-├── renderer.js     # 2D Canvas rendering for terrace world, motors, shadow & Jade Tablet
-├── game.js         # Core engine, physics, voltage math, shadow recorder & state machine
-└── README.md       # Project documentation
+G1368-Jade-Potentiometer/
+├── index.html          # Main page, HUD bar, Canvas stage, and UI overlays
+├── style.css           # Imperial jade, gold, dark stone, and responsive styling
+├── engine.js           # Pure voltage-divider math, motor state, and geometry helpers
+├── audio.js            # Synthesized Web Audio API sound effects (zero external assets)
+├── levels.js           # Definitions for all 5 progressive levels
+├── renderer.js         # 2D Canvas rendering for terrace world, motors, shadow & Jade Tablet
+├── game.js             # Core engine, physics, shadow recorder, input & state machine
+├── tests/
+│   └── engine.test.js  # Node.js unit tests for math helpers & level integrity
+├── package.json        # Test script configuration (`npm test`)
+└── README.md           # Project documentation
 ```
 
 ## How to Run
@@ -20,10 +24,13 @@ Jade_Potentiometer/
 1. **Direct Browser Open:** Double-click `index.html` to launch directly in any modern browser (Chrome, Edge, Firefox).
 2. **Local Server (Optional):**
    ```bash
-   cd Jade_Potentiometer
    python -m http.server 8080
    ```
    Then open `http://localhost:8080`.
+3. **Run Unit Tests (Node.js):**
+   ```bash
+   npm test
+   ```
 
 ## Core Mechanics
 
@@ -42,11 +49,12 @@ Jade_Potentiometer/
 | Input | Action |
 | :--- | :--- |
 | **W / A / S / D** | Move Imperial Engineer (Arrow keys optional in Settings) |
-| **Mouse Drag / ← →** | Slide Potentiometer Wiper (`Q` / `C` also supported) |
+| **Mouse/Touch Drag, Wheel, or ← →** | Slide Potentiometer Wiper (`Q` / `C` also supported; hold `Shift` to fine-tune) |
 | **Space** or **Seal Button** | Activate / Deactivate Twin Motors |
 | **E** or **Click Switch** | Interact with Temple Levers / Switches |
 | **P** / **Esc** | Pause / Resume |
 | **R** | Restart Current Level |
+| **1–5 / Enter** | Quick-launch unlocked levels in Level Select / advance or retry screens |
 
 ## Five Playable Levels
 
