@@ -229,6 +229,9 @@
     if (newState !== GAME_STATES.PLAYING) {
       JadeAudio.updateMotorRunning(false, "off");
       state.draggingWiper = false;
+      Object.keys(keys).forEach((k) => {
+        keys[k] = false;
+      });
     }
 
     JadeAudio.setPaused(newState === GAME_STATES.PAUSED);
@@ -823,7 +826,7 @@
 
   function applyDamage(hpLoss, stabilityLoss, srcX, srcY, _reason) {
     const p = state.player;
-    if (p.invulnTimer > 0) return;
+    if (p.invulnTimer > 0 || state.transitionTimer > 0.6) return;
 
     p.health = Math.max(0, p.health - hpLoss);
     p.stability = Math.max(0, p.stability - stabilityLoss);
