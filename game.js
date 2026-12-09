@@ -230,6 +230,8 @@
       state.draggingWiper = false;
     }
 
+    JadeAudio.setPaused(newState === GAME_STATES.PAUSED);
+
     if (newState === GAME_STATES.LEVEL_SELECT) {
       renderLevelSelectGrid();
     }
@@ -1166,6 +1168,12 @@
         keys[k] = false;
       });
       state.draggingWiper = false;
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.gameState === GAME_STATES.PLAYING && !state.victoryAnimActive) {
+        setGameState(GAME_STATES.PAUSED);
+      }
     });
 
     function handleCanvasPointerDown(pt) {

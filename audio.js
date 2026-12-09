@@ -273,6 +273,19 @@ const JadeAudio = (function () {
     }
   }
 
+  /** Suspend or resume Web Audio playback cleanly on pause / tab switch. */
+  function setPaused(paused) {
+    if (!ctx) return;
+    if (paused) {
+      updateMotorRunning(false, "off");
+      if (ctx.state === "running") {
+        ctx.suspend().catch(() => {});
+      }
+    } else if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+  }
+
   return {
     ensureContext,
     playWiperMove,
@@ -290,6 +303,7 @@ const JadeAudio = (function () {
     playGameOver,
     setMuted,
     isMuted,
-    setVolume
+    setVolume,
+    setPaused
   };
 })();
