@@ -1140,6 +1140,20 @@
         ) {
           restartLevel();
         }
+      } else if (e.code === "Enter") {
+        if (state.gameState === GAME_STATES.LEVEL_COMPLETE && state.level.id < LEVELS.length) {
+          loadLevel(state.level.id + 1);
+          setGameState(GAME_STATES.PLAYING);
+        } else if (state.gameState === GAME_STATES.GAME_OVER) {
+          restartLevel();
+        }
+      } else if (state.gameState === GAME_STATES.LEVEL_SELECT && /^Digit[1-5]$/.test(e.code)) {
+        const chosenId = Number(e.code.slice(5));
+        if (chosenId <= saveData.unlockedLevel) {
+          JadeAudio.ensureContext();
+          loadLevel(chosenId);
+          setGameState(GAME_STATES.PLAYING);
+        }
       }
     });
 
@@ -1372,12 +1386,31 @@
       saveData.settings.showShadowTrail = dom.settingTrailVis.checked;
       saveProgress();
     });
-    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+    const btnResetProgress = document.getElementById("btn-reset-progress");
+    let resetConfirmTimer = null;
+    btnResetProgress.addEventListener("click", () => {
+      if (btnResetProgress.dataset.armed !== "true") {
+        btnResetProgress.dataset.armed = "true";
+        btnResetProgress.textContent = "Confirm Reset?";
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          btnResetProgress.dataset.armed = "false";
+          btnResetProgress.textContent = "Reset Saved Progress";
+        }, 4000);
+        return;
+      }
+
+      clearTimeout(resetConfirmTimer);
+      btnResetProgress.dataset.armed = "false";
       saveData.unlockedLevel = 1;
       saveData.completedLevels = [];
       saveData.bestTimes = {};
       saveProgress();
       renderLevelSelectGrid();
+      btnResetProgress.textContent = "Progress Cleared";
+      resetConfirmTimer = setTimeout(() => {
+        btnResetProgress.textContent = "Reset Saved Progress";
+      }, 1800);
     });
     document.getElementById("btn-settings-back").addEventListener("click", () => {
       setGameState(state.previousOverlayReturn || GAME_STATES.MENU);
