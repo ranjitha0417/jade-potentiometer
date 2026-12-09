@@ -1154,10 +1154,9 @@
       state.draggingWiper = false;
     });
 
-    canvas.addEventListener("mousedown", (e) => {
+    function handleCanvasPointerDown(pt) {
       if (state.gameState !== GAME_STATES.PLAYING || state.victoryAnimActive) return;
       JadeAudio.ensureContext();
-      const pt = getCanvasCoords(e.clientX, e.clientY);
       const ui = JadeRenderer.getUIBounds();
 
       // Check resistance track / wiper click-and-drag
@@ -1197,6 +1196,41 @@
           return;
         }
       }
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      handleCanvasPointerDown(getCanvasCoords(e.clientX, e.clientY));
+    });
+
+    canvas.addEventListener(
+      "touchstart",
+      (e) => {
+        if (state.gameState !== GAME_STATES.PLAYING || state.victoryAnimActive) return;
+        const touch = e.touches[0];
+        if (!touch) return;
+        e.preventDefault();
+        handleCanvasPointerDown(getCanvasCoords(touch.clientX, touch.clientY));
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!state.draggingWiper || state.gameState !== GAME_STATES.PLAYING) return;
+        const touch = e.touches[0];
+        if (!touch) return;
+        e.preventDefault();
+        updateWiperFromMouseX(getCanvasCoords(touch.clientX, touch.clientY).x);
+      },
+      { passive: false }
+    );
+
+    window.addEventListener("touchend", () => {
+      state.draggingWiper = false;
+    });
+    window.addEventListener("touchcancel", () => {
+      state.draggingWiper = false;
     });
 
     window.addEventListener("mousemove", (e) => {
